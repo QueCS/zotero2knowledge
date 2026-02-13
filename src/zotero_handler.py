@@ -8,15 +8,18 @@ logger = setup_logger()
 
 def get_collections(
     db_path: str, file_extension: str, max_retries: int = 6, retry_delay: int = 5
-) -> None:
+) -> list[str]:
     """
     Retrieve Zotero collection names containing at least one file of the specified extension.
 
     Args:
-        db_path: Path to the SQLite database file.
-        file_extension: File extension to search for (e.g., "pdf", "docx").
-        max_retries: Maximum number of retry attempts in case of failure.
-        retry_delay: Delay in seconds between retry attempts.
+        db_path (str): Path to the SQLite database file.
+        file_extension (str): File extension to search for (e.g., "pdf", "docx").
+        max_retries (int, optional): Maximum number of retry attempts in case of failure.
+        retry_delay (int, optional): Delay in seconds between retry attempts.
+
+    Returns:
+        list[str]: A list of found collection names.
 
     Raises:
         SystemExit: If the database file does not exist, or if all retry attempts fail due to a database error or unexpected exception.
@@ -45,13 +48,16 @@ def get_collections(
 
             if not results:
                 logger.info(f"No collection found containing .{file_extension} files")
+                return []
+
             else:
-                logger.info(
+                collection_names = [row[0] for row in results]
+                logger.debug(
                     "Collections containing at least one .%s file: %s",
                     file_extension,
-                    ", ".join([row[0] for row in results]),
+                    ", ".join(collection_names),
                 )
-            break
+                return collection_names
 
         except sqlite3.Error as e:
             if attempt < max_retries - 1:
