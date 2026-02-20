@@ -259,3 +259,81 @@ def upload_file(
             else:
                 logger.critical(f"Upload failed after {max_retries} attempts: {e}")
                 raise SystemExit(1)
+
+
+def wait_for_processing(
+    file_id: str,
+    openwebui_url: str,
+    api_key: str,
+    polling_delay: int = 1,
+    processing_timeout: int = 300,
+    max_retries: int = 6,
+    retry_delay: int = 5,
+) -> None:
+    """
+    Wait for file processing to complete.
+
+    Args:
+        file_id (str): ID of the uploaded file.
+        openwebui_url (str): Open WebUI base URL.
+        api_key (str): Open WebUI API key.
+        polling_delay (int, optional): Polling delay (in seconds). Defaults to 1.
+        processing_timeout (int, optional): Timeout for file processing (in seconds). Defaults to 300.
+        max_retries (int, optional): Maximum number of retry attempts. Defaults to 6.
+        retry_delay (int, optional): Delay between retries (in seconds). Defaults to 5.
+
+    Raises:
+        SystemExit: If all retry attempts fail.
+    """
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Accept": "application/json",
+    }
+    logger.debug("Waiting for processing...")
+    for attempt in range(max_retries):
+        try:
+            start_time = time.time()
+            while time.time() - start_time < processing_timeout:
+                status_response = requests.get(
+                    f"{openwebui_url}/api/v1/files/{file_id}/process/status",
+                    headers=headers,
+                )
+                status_response.raise_for_status()
+                status_data = status_response.json()
+                status = status_data.get("status")
+                if status == "completed":
+                    logger.debug("Processing done")
+                    return
+                elif status == "failed":
+                    raise RuntimeError(
+                        f"Processing failed: {status_data.get('details')}"
+                    )
+                else:
+                    time.sleep(polling_delay)
+            else:
+                raise TimeoutError("Processing timed out")
+
+        except requests.exceptions.HTTPError as e:
+            error_data = e.response.json()
+            error_detail = error_data.get("detail")
+            status_code = e.response.status_code
+            if attempt < max_retries - 1:
+                logger.warning(
+                    f"Processing attempt {attempt + 1}/{max_retries} failed with status {status_code}: {error_detail}"
+                )
+                time.sleep(retry_delay)
+            else:
+                logger.critical(
+                    f"Processing failed after {max_retries} attempts with status {status_code}: {error_detail}"
+                )
+                raise SystemExit(1)
+
+        except (requests.exceptions.RequestException, RuntimeError, TimeoutError) as e:
+            if attempt < max_retries - 1:
+                logger.warning(
+                    f"Processing attempt {attempt + 1}/{max_retries} failed: {e}"
+                )
+                time.sleep(retry_delay)
+            else:
+                logger.critical(f"Processing failed after {max_retries} attempts: {e}")
+                raise SystemExit(1)
