@@ -46,10 +46,12 @@ def get_user_knowledge(
                     k for k in knowledge if k.get("user", {}).get("name") == user_name
                 ]
 
-            return [
+            knowledge_list = [
                 {"id": k["id"], "name": k["name"], "write_access": k["write_access"]}
                 for k in knowledge
             ]
+            logger.debug(f"Knowledge list: {knowledge_list}")
+            return knowledge_list
 
         except requests.exceptions.RequestException as e:
             if attempt < max_retries - 1:
