@@ -111,3 +111,79 @@ def create_knowledge(
                     f"Failed to create knowledge (attempt {attempt + 1}/{max_retries}): {e}"
                 )
                 raise SystemExit(1)
+
+
+def get_knowledge_files(
+    openwebui_url: str,
+    api_key: str,
+    knowledge_id: str,
+    file_extension: str = None,
+    max_retries: int = 6,
+    retry_delay: int = 5,
+) -> None:
+    """
+    Retrieve files from a specific Open WebUI knowledge base, optionally filtered by file extension.
+
+    Args:
+        openwebui_url (str): Open WebUI base URL.
+        api_key (str): Open WebUI API key.
+        knowledge_id (str): ID of the knowledge base.
+        file_extension (str, optional): Specific file extension to search for (e.g., "pdf", "docx").
+        max_retries (int, optional): Maximum number of retry attempts in case of failure. Defaults to 6.
+        retry_delay (int, optional): Delay in seconds between retry attempts. Defaults to 5.
+
+    Raises:
+        SystemExit: If all retry attempts fail due to a request error.
+    """
+    url = f"{openwebui_url}/api/v1/knowledge/{knowledge_id}/files"
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+
+    for attempt in range(max_retries):
+        try:
+            response = requests.get(url, headers=headers)
+            response.raise_for_status()
+            data = response.json()
+
+            files = data.get("items", [])
+            files = [
+                {
+                    "user_id": f["user_id"],
+                    "knowledge_id": knowledge_id,
+                    "file_id": f["id"],
+                    "file_name": f["filename"],
+                    "file_path": f["path"],
+                    "file_hash": f["hash"],
+                }
+                for f in files
+            ]
+
+            if file_extension:
+                files = [
+                    f
+                    for f in files
+                    if f["file_name"].lower().endswith(f".{file_extension.lower()}")
+                ]
+
+            logger.info(
+                f"Files (.{file_extension}) attached to knowledge '{knowledge_id}': {len(files)} found"
+            )
+            logger.debug(
+                f"Files (.{file_extension}) attached to knowledge '{knowledge_id}': {files}"
+            )
+
+            return files
+
+        except requests.exceptions.RequestException as e:
+            if attempt < max_retries - 1:
+                logger.warning(
+                    f"Failed to fetch files from knowledge '{knowledge_id}' (attempt {attempt + 1}/{max_retries}): {e}"
+                )
+                time.sleep(retry_delay)
+            else:
+                logger.critical(
+                    f"Failed to fetch files from knowledge '{knowledge_id}' (attempt {attempt + 1}/{max_retries}): {e}"
+                )
+                raise SystemExit(1)
