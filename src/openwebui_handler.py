@@ -8,17 +8,17 @@ logger = setup_logger()
 def get_user_knowledge(
     openwebui_url: str,
     api_key: str,
-    user_name: str = None,
+    user_name: str,
     max_retries: int = 6,
     retry_delay: int = 5,
 ) -> list[dict]:
     """
-    Retrieve Open WebUI knowledge list, optionally filtered by user name.
+    Retrieve Open WebUI knowledge list, filtered by user name.
 
     Args:
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
-        user_name (str, optional): If provided, only return knowledges owned by this user.
+        user_name (str): If provided, only return knowledges owned by this user.
         max_retries (int, optional): Maximum number of retry attempts in case of failure.
         retry_delay (int, optional): Delay in seconds between retry attempts.
 
@@ -40,17 +40,14 @@ def get_user_knowledge(
             response.raise_for_status()
             data = response.json()
             knowledge = data.get("items", [])
-
-            if user_name:
-                knowledge = [
-                    k for k in knowledge if k.get("user", {}).get("name") == user_name
-                ]
-
+            knowledge = [
+                k for k in knowledge if k.get("user", {}).get("name") == user_name
+            ]
             knowledge_list = [
                 {"id": k["id"], "name": k["name"], "write_access": k["write_access"]}
                 for k in knowledge
             ]
-            logger.debug(f"Knowledge list: {knowledge_list}")
+            logger.debug(f"Knowledge list for user '{user_name}': {knowledge_list}")
             return knowledge_list
 
         except requests.exceptions.RequestException as e:
