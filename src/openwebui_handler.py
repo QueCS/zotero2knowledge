@@ -405,3 +405,44 @@ def attach_to_knowledge(
             else:
                 logger.critical(f"Attaching failed after {max_retries} attempts: {e}")
                 raise SystemExit(1)
+
+
+def add_file_to_knowledge(
+    file_path: str,
+    knowledge_id: str,
+    openwebui_url: str,
+    api_key: str,
+    polling_delay: int = 1,
+    processing_timeout: int = 300,
+    max_retries: int = 6,
+    retry_delay: int = 5,
+) -> None:
+    """
+    Upload a file to Open WebUI, wait for processing, and attach it to a knowledge base.
+
+    Args:
+        file_path (str): Path of the file to add.
+        knowledge_id (str): ID of the knowledge base.
+        openwebui_url (str): Open WebUI base URL.
+        api_key (str): Open WebUI API key.
+        polling_delay (int, optional): Polling delay (in seconds). Defaults to 1.
+        processing_timeout (int, optional): Timeout for file processing (in seconds). Defaults to 300.
+        max_retries (int, optional): Maximum number of retry attempts. Defaults to 6.
+        retry_delay (int, optional): Delay between retries (in seconds). Defaults to 5.
+
+    Raises:
+        SystemExit: If any step fails after all retry attempts.
+    """
+    file_id = upload_file(file_path, openwebui_url, api_key, max_retries, retry_delay)
+    wait_for_processing(
+        file_id,
+        openwebui_url,
+        api_key,
+        polling_delay,
+        processing_timeout,
+        max_retries,
+        retry_delay,
+    )
+    attach_to_knowledge(
+        file_id, knowledge_id, openwebui_url, api_key, max_retries, retry_delay
+    )
