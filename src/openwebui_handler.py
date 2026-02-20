@@ -337,3 +337,71 @@ def wait_for_processing(
             else:
                 logger.critical(f"Processing failed after {max_retries} attempts: {e}")
                 raise SystemExit(1)
+
+
+def attach_to_knowledge(
+    file_id: str,
+    knowledge_id: str,
+    openwebui_url: str,
+    api_key: str,
+    max_retries: int = 6,
+    retry_delay: int = 5,
+) -> None:
+    """
+    Attach processed file to a knowledge base.
+
+    Args:
+        file_id (str): ID of the processed file.
+        knowledge_id (str): ID of the knowledge base.
+        openwebui_url (str): Open WebUI base URL.
+        api_key (str): Open WebUI API key.
+        max_retries (int, optional): Maximum number of retry attempts. Defaults to 6.
+        retry_delay (int, optional): Delay between retries (in seconds). Defaults to 5.
+
+    Raises:
+        SystemExit: If all retry attempts fail.
+    """
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+
+    for attempt in range(max_retries):
+        try:
+            attach_response = requests.post(
+                f"{openwebui_url}/api/v1/knowledge/{knowledge_id}/file/add",
+                headers=headers,
+                json={"file_id": file_id},
+            )
+            attach_response.raise_for_status()
+            logger.info(f"File '{file_id}' attached to knowledge '{knowledge_id}'")
+            return
+
+        except requests.exceptions.HTTPError as e:
+            error_data = e.response.json()
+            error_detail = error_data.get("detail")
+            status_code = e.response.status_code
+            if "duplicate" in error_detail.lower():
+                logger.info(f"File '{file_id}' skipped as it is a duplicate")
+                return
+            else:
+                if attempt < max_retries - 1:
+                    logger.warning(
+                        f"Attaching attempt {attempt + 1}/{max_retries} failed with status {status_code}: {error_detail}"
+                    )
+                    time.sleep(retry_delay)
+                else:
+                    logger.critical(
+                        f"Attaching failed after {max_retries} attempts with status {status_code}: {error_detail}"
+                    )
+                    raise SystemExit(1)
+
+        except requests.exceptions.RequestException as e:
+            if attempt < max_retries - 1:
+                logger.warning(
+                    f"Attaching attempt {attempt + 1}/{max_retries} failed: {e}"
+                )
+                time.sleep(retry_delay)
+            else:
+                logger.critical(f"Attaching failed after {max_retries} attempts: {e}")
+                raise SystemExit(1)
