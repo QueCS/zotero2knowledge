@@ -52,7 +52,7 @@ def get_collections(
 
             else:
                 collection_names = [row[0] for row in results]
-                logger.debug(
+                logger.info(
                     "Collections containing at least one .%s file: %s",
                     file_extension,
                     ", ".join(collection_names),
