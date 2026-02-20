@@ -47,6 +47,9 @@ def get_user_knowledge(
                 {"id": k["id"], "name": k["name"], "write_access": k["write_access"]}
                 for k in knowledge
             ]
+            logger.info(
+                f"Knowledge count for user '{user_name}': {len(knowledge_list)}"
+            )
             logger.debug(f"Knowledge list for user '{user_name}': {knowledge_list}")
             return knowledge_list
 
