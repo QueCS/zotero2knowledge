@@ -62,3 +62,53 @@ def get_user_knowledge(
                     f"Failed to fetch knowledge (attempt {attempt + 1}/{max_retries}): {e}"
                 )
                 raise SystemExit(1)
+
+
+def create_knowledge(
+    openwebui_url: str,
+    api_key: str,
+    knowledge_name: str,
+    max_retries: int = 6,
+    retry_delay: int = 5,
+) -> None:
+    """
+    Create a new Open WebUI knowledge with standardized name and description.
+
+    Args:
+        openwebui_url (str): Open WebUI base URL.
+        api_key (str): Open WebUI API key.
+        knowledge_name (str): Base name for the knowledge base. The function prepends "Zotero - " to this name.
+        max_retries (int, optional): Maximum number of retry attempts in case of failure. Defaults to 6.
+        retry_delay (int, optional): Delay in seconds between retry attempts. Defaults to 5.
+
+    Raises:
+        SystemExit: If all retry attempts fail due to a request error.
+    """
+    url = f"{openwebui_url}/api/v1/knowledge/create"
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "name": f"Zotero - {knowledge_name}",
+        "description": "Created by zotero2knowledge, do not manually edit !",
+    }
+
+    for attempt in range(max_retries):
+        try:
+            response = requests.post(url, headers=headers, json=payload)
+            response.raise_for_status()
+            logger.info(f'Created new knowledge: "Zotero - {knowledge_name}"')
+            break
+
+        except requests.exceptions.RequestException as e:
+            if attempt < max_retries - 1:
+                logger.warning(
+                    f"Failed to create knowledge (attempt {attempt + 1}/{max_retries}): {e}"
+                )
+                time.sleep(retry_delay)
+            else:
+                logger.critical(
+                    f"Failed to create knowledge (attempt {attempt + 1}/{max_retries}): {e}"
+                )
+                raise SystemExit(1)
