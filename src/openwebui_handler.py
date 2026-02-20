@@ -193,3 +193,69 @@ def get_knowledge_files(
                     f"Failed to fetch files from knowledge '{knowledge_id}' (attempt {attempt + 1}/{max_retries}): {e}"
                 )
                 raise SystemExit(1)
+
+
+def upload_file(
+    file_path: str,
+    openwebui_url: str,
+    api_key: str,
+    max_retries: int = 6,
+    retry_delay: int = 5,
+) -> str:
+    """
+    Upload a file to Open WebUI.
+
+    Args:
+        file_path (str): Path of the file to upload.
+        openwebui_url (str): Open WebUI base URL.
+        api_key (str): Open WebUI API key.
+        max_retries (int, optional): Maximum number of retry attempts. Defaults to 6.
+        retry_delay (int, optional): Delay between retries (in seconds). Defaults to 5.
+
+    Returns:
+        str: The ID of the uploaded file.
+
+    Raises:
+        SystemExit: If all retry attempts fail.
+    """
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Accept": "application/json",
+    }
+
+    for attempt in range(max_retries):
+        try:
+            with open(file_path, "rb") as f:
+                response = requests.post(
+                    f"{openwebui_url}/api/v1/files/", headers=headers, files={"file": f}
+                )
+                response.raise_for_status()
+                file_data = response.json()
+                file_id = file_data["id"]
+                logger.debug(f"Uploaded '{file_path}' with ID '{file_id}'")
+                return file_id
+
+        except requests.exceptions.HTTPError as e:
+            error_data = e.response.json()
+            error_detail = error_data.get("detail")
+            status_code = e.response.status_code
+            if attempt < max_retries - 1:
+                logger.warning(
+                    f"Upload attempt {attempt + 1}/{max_retries} failed with status {status_code}: {error_detail}"
+                )
+                time.sleep(retry_delay)
+            else:
+                logger.critical(
+                    f"Upload failed after {max_retries} attempts with status {status_code}: {error_detail}"
+                )
+                raise SystemExit(1)
+
+        except requests.exceptions.RequestException as e:
+            if attempt < max_retries - 1:
+                logger.warning(
+                    f"Upload attempt {attempt + 1}/{max_retries} failed: {e}"
+                )
+                time.sleep(retry_delay)
+            else:
+                logger.critical(f"Upload failed after {max_retries} attempts: {e}")
+                raise SystemExit(1)
