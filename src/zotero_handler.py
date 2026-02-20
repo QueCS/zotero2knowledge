@@ -2,6 +2,7 @@ from utils import setup_logger
 import sqlite3
 import os
 import time
+from datetime import datetime
 
 logger = setup_logger()
 
@@ -171,6 +172,14 @@ def get_collection_files(
                 cursor.execute("SELECT key FROM items WHERE itemID = ?", (row[0],))
                 storage_hash = cursor.fetchone()
 
+                cursor.execute(
+                    "SELECT dateAdded FROM items WHERE itemID = ?", (row[0],)
+                )
+                file_datetime = cursor.fetchone()[0]
+                file_timestamp = int(
+                    datetime.strptime(file_datetime, "%Y-%m-%d %H:%M:%S").timestamp()
+                )
+
                 files.append(
                     {
                         "collection_name": collection_name,
@@ -183,17 +192,21 @@ def get_collection_files(
                                 row[1].replace("storage:", ""),
                             )
                         ),
+                        "file_timestamp": file_timestamp,
                     }
                 )
 
-            logger.info(
-                f"Files (.{file_extension}) in collection '{collection_name}': {len(files)} found"
-            )
-            logger.debug(
-                f"Files (.{file_extension}) in collection '{collection_name}': {files}"
+            sorted_files = sorted(
+                files, key=lambda x: x["file_timestamp"], reverse=True
             )
 
-            return files
+            logger.info(
+                f"Files (.{file_extension}) in collection '{collection_name}': {len(sorted_files)} found"
+            )
+            logger.debug(
+                f"Files (.{file_extension}) in collection '{collection_name}': {sorted_files}"
+            )
+            return sorted_files
 
         except sqlite3.Error as e:
             if attempt < max_retries - 1:
