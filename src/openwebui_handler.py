@@ -123,7 +123,7 @@ def get_knowledge_files(
     file_extension: str = None,
     max_retries: int = 6,
     retry_delay: int = 5,
-) -> None:
+) -> list[dict]:
     """
     Retrieve files from a specific Open WebUI knowledge base, optionally filtered by file extension.
 
@@ -134,6 +134,9 @@ def get_knowledge_files(
         file_extension (str, optional): Specific file extension to search for (e.g., "pdf", "docx").
         max_retries (int, optional): Maximum number of retry attempts in case of failure. Defaults to 6.
         retry_delay (int, optional): Delay in seconds between retry attempts. Defaults to 5.
+
+    Returns:
+        list[dict]: A list of dictionaries, each containing user_id, knowledge_id, file_id, _name, _path and _hash.
 
     Raises:
         SystemExit: If all retry attempts fail due to a request error.
