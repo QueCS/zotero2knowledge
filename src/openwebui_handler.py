@@ -70,9 +70,10 @@ def create_knowledge(
     openwebui_url: str,
     api_key: str,
     knowledge_name: str,
+    zotero_collection_id: int,
     max_retries: int = 6,
     retry_delay: int = 5,
-) -> None:
+) -> str:
     """
     Create a new Open WebUI knowledge with standardized name and description.
 
@@ -80,8 +81,12 @@ def create_knowledge(
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
         knowledge_name (str): Base name for the knowledge base. The function prepends "Zotero - " to this name.
+        zotero_collection_id (int): Corresponding Zotero collection ID.
         max_retries (int, optional): Maximum number of retry attempts in case of failure. Defaults to 6.
         retry_delay (int, optional): Delay in seconds between retry attempts. Defaults to 5.
+
+    Returns:
+        str: The created knowledge ID.
 
     Raises:
         SystemExit: If all retry attempts fail due to a request error.
@@ -92,7 +97,7 @@ def create_knowledge(
         "Content-Type": "application/json",
     }
     payload = {
-        "name": f"Zotero - {knowledge_name}",
+        "name": f"Z2K_{zotero_collection_id} - {knowledge_name}",
         "description": "Created by zotero2knowledge, do not manually edit !",
     }
 
@@ -100,8 +105,11 @@ def create_knowledge(
         try:
             response = requests.post(url, headers=headers, json=payload)
             response.raise_for_status()
-            logger.info(f'Created new knowledge: "Zotero - {knowledge_name}"')
-            break
+            logger.info(
+                f'Created new knowledge: "Z2K_{zotero_collection_id} - {knowledge_name}"'
+            )
+            response_data = response.json()
+            return response_data["id"]
 
         except requests.exceptions.RequestException as e:
             if attempt < max_retries - 1:
