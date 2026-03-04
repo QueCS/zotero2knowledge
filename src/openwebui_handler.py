@@ -105,11 +105,12 @@ def create_knowledge(
         try:
             response = requests.post(url, headers=headers, json=payload)
             response.raise_for_status()
-            logger.info(
-                f'Created new knowledge: "Z2K_{zotero_collection_id} - {knowledge_name}"'
-            )
             response_data = response.json()
-            return response_data["id"]
+            knowledge_id = response_data["id"]
+            logger.info(
+                f"Created new knowledge 'Z2K_{zotero_collection_id} - {knowledge_name}' with ID '{knowledge_id}'"
+            )
+            return knowledge_id
 
         except requests.exceptions.RequestException as e:
             if attempt < max_retries - 1:
@@ -240,7 +241,7 @@ def upload_file(
                 response.raise_for_status()
                 file_data = response.json()
                 file_id = file_data["id"]
-                logger.debug(f"Uploaded '{file_path}' with ID '{file_id}'")
+                logger.info(f"Uploaded '{file_path}' with ID '{file_id}'")
                 return file_id
 
         except requests.exceptions.HTTPError as e:
@@ -297,7 +298,7 @@ def wait_for_processing(
         "Authorization": f"Bearer {api_key}",
         "Accept": "application/json",
     }
-    logger.debug("Waiting for processing...")
+    logger.info("Waiting for processing...")
     for attempt in range(max_retries):
         try:
             start_time = time.time()
@@ -310,7 +311,7 @@ def wait_for_processing(
                 status_data = status_response.json()
                 status = status_data.get("status")
                 if status == "completed":
-                    logger.debug("Processing done")
+                    logger.info("Processing done")
                     return
                 elif status == "failed":
                     raise RuntimeError(
