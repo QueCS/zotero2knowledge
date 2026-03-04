@@ -9,9 +9,10 @@ logger = setup_logger()
 
 def get_collections(
     db_path: str, file_extension: str, max_retries: int = 6, retry_delay: int = 5
-) -> list[str]:
+) -> list[dict[str, int]]:
     """
-    Retrieve Zotero collection names containing at least one file of the specified extension.
+    Retrieve Zotero collection names and IDs containing at least one file of the specified extension.
+    If a collection has parents, the returned name will include all parent names as "Collection (Parent)".
 
     Args:
         db_path (str): Path to the SQLite database file.
@@ -20,7 +21,7 @@ def get_collections(
         retry_delay (int, optional): Delay in seconds between retry attempts.
 
     Returns:
-        list[str]: A list of found collection names.
+        list[dict{str, int}]: A list of dictionaries, each containing "name" and "id" keys.
 
     Raises:
         SystemExit: If the database file does not exist, or if all retry attempts fail due to a database error or unexpected exception.
@@ -36,12 +37,46 @@ def get_collections(
             cursor = connector.cursor()
 
             query = f"""
-            SELECT DISTINCT c.collectionName
-            FROM collections c
-            JOIN collectionItems ci ON c.collectionID = ci.collectionID
-            JOIN items i ON ci.itemID = i.itemID
-            JOIN itemAttachments ia ON ia.parentItemID = i.itemID
-            WHERE ia.contentType LIKE '%{file_extension}%' OR ia.path LIKE '%.{file_extension}'
+            WITH RECURSIVE collection_hierarchy AS (
+                SELECT
+                    c.collectionID,
+                    c.collectionName,
+                    c.parentCollectionID,
+                    CASE
+                        WHEN c.parentCollectionID IS NOT NULL THEN c.collectionName || ' (' || p.collectionName || ')'
+                        ELSE c.collectionName
+                    END AS fullName
+                FROM
+                    collections c
+                JOIN
+                    collectionItems ci ON c.collectionID = ci.collectionID
+                JOIN
+                    items i ON ci.itemID = i.itemID
+                JOIN
+                    itemAttachments ia ON ia.parentItemID = i.itemID
+                LEFT JOIN
+                    collections p ON c.parentCollectionID = p.collectionID
+                WHERE
+                    ia.contentType LIKE '%{file_extension}%' OR ia.path LIKE '%.{file_extension}'
+
+                UNION ALL
+                SELECT
+                    c.collectionID,
+                    c.collectionName,
+                    c.parentCollectionID,
+                    CASE
+                        WHEN c.parentCollectionID IS NOT NULL THEN c.collectionName || ' (' || p.collectionName || ')'
+                        ELSE c.collectionName
+                    END AS fullName
+                FROM
+                    collections c
+                JOIN
+                    collection_hierarchy ch ON c.parentCollectionID = ch.collectionID
+                JOIN
+                    collections p ON c.parentCollectionID = p.collectionID
+            )
+            SELECT DISTINCT fullName, collectionID
+            FROM collection_hierarchy;
             """
 
             cursor.execute(query)
@@ -52,13 +87,13 @@ def get_collections(
                 return []
 
             else:
-                collection_names = [row[0] for row in results]
+                collection_dicts = [{"name": row[0], "id": row[1]} for row in results]
                 logger.info(
                     "Collections containing at least one .%s file: %s",
                     file_extension,
-                    ", ".join(collection_names),
+                    collection_dicts,
                 )
-                return collection_names
+                return collection_dicts
 
         except sqlite3.Error as e:
             if attempt < max_retries - 1:
