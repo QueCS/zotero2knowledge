@@ -7,14 +7,8 @@ from logging.handlers import RotatingFileHandler
 def setup_logger():
     """
     Create a logger using config.toml.
-
-    Raises:
-        Exception: If loading the config fails.
     """
-    try:
-        config = load_logging_config()
-    except Exception as e:
-        raise Exception(f"Failed to load config: {e}")
+    config = load_logging_config()
 
     logger = logging.getLogger()
     logger.setLevel(config["log_level"])
