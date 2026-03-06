@@ -4,6 +4,9 @@ log_file = "zotero2knowledge.log" # String: Log file name
 max_log_size = 5                  # Integer: Log file maximum size (in MB)
 backup_count = 4                  # Integer: Number of backup log files
 
+[MAIN]
+update_delay = 60 # Int: Time to wait (in seconds) between consecutive knowledge updates
+
 [OPENWEBUI]
 url = ""          # String: The URL to your Open WebUI instance
 user_name = ""    # String: The user name of the user to sync the collections with
