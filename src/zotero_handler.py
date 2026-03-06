@@ -1,6 +1,8 @@
 from utils import setup_logger
-import sqlite3
 import os
+import shutil
+import tempfile
+import sqlite3
 import time
 from datetime import datetime
 
@@ -33,7 +35,9 @@ def get_zotero_data(
     for attempt in range(max_retries):
         connector = None
         try:
-            connector = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+            temp_db_path = tempfile.mktemp(suffix=".sqlite")
+            shutil.copy2(db_path, temp_db_path)
+            connector = sqlite3.connect(f"file:{temp_db_path}?mode=ro", uri=True)
             cursor = connector.cursor()
 
             query = """
@@ -57,14 +61,13 @@ def get_zotero_data(
             LEFT JOIN
                 collections p ON c.parentCollectionID = p.collectionID
             WHERE
-                ia.path IS NOT NULL AND ia.path != ''
+                c.collectionName IS NOT NULL AND ia.path IS NOT NULL AND ia.path != ''
             """
 
             cursor.execute(query, (storage_dir,))
             rows = cursor.fetchall()
 
             if not rows:
-                logger.info("No items found with attachments.")
                 return []
 
             result = [
@@ -115,3 +118,5 @@ def get_zotero_data(
         finally:
             if connector is not None:
                 connector.close()
+            if temp_db_path and os.path.exists(temp_db_path):
+                os.remove(temp_db_path)
