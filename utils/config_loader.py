@@ -2,6 +2,7 @@ import tomli
 import logging
 from pathlib import Path
 import os
+from urllib.parse import urlparse
 
 
 def load_logging_config(config_path: str = "config.toml") -> dict:
@@ -99,3 +100,63 @@ def load_zotero_config(config_path: str = "config.toml") -> dict:
         raise Exception(f"Failed to parse db_path {e}")
 
     return db_path
+
+
+def load_openwebui_config(config_path: str = "config.toml") -> dict:
+    """
+    Load and parse config from TOML file.
+
+    Args:
+        config_path: Path to TOML file (default: "config.toml").
+
+    Returns:
+        Dict: Parsed config with validated log level.
+
+    Raises:
+        FileNotFoundError: If config file doesn’t exist.
+        ValueError: If max_log_size or backup_count are not integers.
+        Exception: If any other error occurs.
+    """
+    try:
+        with open(config_path, "rb") as f:
+            config = tomli.load(f)
+    except FileNotFoundError:
+        raise FileNotFoundError(f"Config file not found at {config_path}")
+    except Exception as e:
+        raise Exception(f"Failed to parse {config_path}: {e}")
+
+    try:
+        url = config.get("OPENWEBUI", {}).get("url")
+        parsed_url = urlparse(url)
+        if not all([parsed_url.scheme, parsed_url.netloc]):
+            raise ValueError(f"Invalid URL: {url}")
+    except ValueError as ve:
+        raise ValueError(f"URL validation failed: {ve}")
+    except Exception as e:
+        raise Exception(f"Failed to parse url {e}")
+
+    try:
+        user_name = config.get("OPENWEBUI", {}).get("user_name")
+        if not isinstance(user_name, str):
+            raise TypeError(
+                f"Config user_name must be a string, got {type(user_name).__name__} instead"
+            )
+    except Exception as e:
+        raise Exception(f"Failed to parse user_name {e}")
+
+    try:
+        user_api_key = config.get("OPENWEBUI", {}).get("user_api_key")
+        if not isinstance(user_api_key, str):
+            raise TypeError(
+                f"Config user_api_key must be a string starting with 'sk-', got {type(user_api_key).__name__} instead"
+            )
+        if not user_api_key.startswith("sk-"):
+            raise ValueError("OpenWebUI API key must start with 'sk-'")
+    except Exception as e:
+        raise Exception(f"Failed to parse user_api_key {e}")
+
+    return {
+        "url": url,
+        "user_name": user_name,
+        "user_api_key": user_api_key,
+    }
