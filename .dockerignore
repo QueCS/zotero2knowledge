@@ -1,0 +1,7 @@
+.venv
+.git
+logs
+**/__pycache__
+config_example.toml
+LICENSE.md
+README.md
