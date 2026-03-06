@@ -39,6 +39,7 @@ def get_zotero_data(
     Raises:
         SystemExit: If the database file does not exist, or if all retry attempts fail due to a database error or unexpected exception.
     """
+    logger.info("Reading zotero database...")
     if not os.path.exists(db_path):
         logger.critical(f"No database file at specified path: {db_path}")
         exit(1)
@@ -99,9 +100,7 @@ def get_zotero_data(
                 for row in rows
             ]
 
-            logger.info(
-                f"Successfully extracted data from {len(result)} items from the database"
-            )
+            logger.info(f"Successfully loaded {len(result)} items from the database")
             return [entry for entry in result if entry["item_type"] in allowed_types]
 
         except sqlite3.Error as e:

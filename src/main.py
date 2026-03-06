@@ -92,6 +92,7 @@ def main():
                     openwebui_url=openwebui_url,
                     api_key=openwebui_user_api_key,
                 )
+        logger.info(f"Sleeping for {update_delay}s")
         time.sleep(update_delay)
 
 

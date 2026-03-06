@@ -15,7 +15,7 @@ def setup_logger():
     logger.setLevel(config["log_level"])
 
     formatter = logging.Formatter(
-        "%(asctime)s %(levelname)s %(module)s - %(funcName)s(): %(message)s"
+        "%(asctime)s %(levelname)s %(module)s - %(funcName)s: %(message)s"
     )
 
     log_dir = "logs"

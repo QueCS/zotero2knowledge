@@ -50,10 +50,9 @@ def get_user_knowledge(
                 {"id": k["id"], "name": k["name"], "write_access": k["write_access"]}
                 for k in knowledge
             ]
-            logger.info(
-                f"Knowledge count for user '{user_name}': {len(knowledge_list)}"
+            logger.debug(
+                f"Found {len(knowledge_list)} knowledge entries for user '{user_name}': {knowledge_list}"
             )
-            logger.debug(f"Knowledge list for user '{user_name}': {knowledge_list}")
             return knowledge_list
 
         except requests.exceptions.RequestException as e:
@@ -111,8 +110,9 @@ def create_knowledge(
             response_data = response.json()
             knowledge_id = response_data["id"]
             logger.info(
-                f"Created new knowledge 'Z2K_{zotero_collection_id} - {knowledge_name}' with ID '{knowledge_id}'"
+                f"Created new knowledge 'Z2K_{zotero_collection_id} - {knowledge_name}'"
             )
+            logger.debug(f"ID: '{knowledge_id}'")
             return knowledge_id
 
         except requests.exceptions.RequestException as e:
@@ -191,11 +191,8 @@ def get_knowledge_files(
                     if f["file_name"].lower().endswith(f".{file_extension.lower()}")
                 ]
 
-            logger.info(
-                f"Files (.{file_extension}) attached to knowledge '{knowledge_id}': {len(files)} found"
-            )
             logger.debug(
-                f"Files (.{file_extension}) attached to knowledge '{knowledge_id}': {files}"
+                f"Found {len(files)} files (.{file_extension}) attached to knowledge '{knowledge_id}': {files}"
             )
 
             return files
@@ -250,7 +247,8 @@ def upload_file(
                 response.raise_for_status()
                 file_data = response.json()
                 file_id = file_data["id"]
-                logger.info(f"Uploaded '{file_path}' with ID '{file_id}'")
+                logger.info(f"Uploaded '{file_path}'")
+                logger.debug(f"ID: '{file_id}")
                 return file_id
 
         except requests.exceptions.HTTPError as e:
@@ -322,7 +320,7 @@ def wait_for_processing(
                 status_data = status_response.json()
                 status = status_data.get("status")
                 if status == "completed":
-                    logger.info("Processing done")
+                    logger.info("Done")
                     return
                 elif status == "failed":
                     raise RuntimeError(
@@ -394,7 +392,9 @@ def attach_to_knowledge(
                 json={"file_id": file_id},
             )
             attach_response.raise_for_status()
-            logger.info(f"File '{file_id}' attached to knowledge '{knowledge_id}'")
+            logger.info("File attached to knowledge")
+            logger.debug(f"File ID: '{file_id}'")
+            logger.debug(f"Knowledge ID: '{knowledge_id}'")
             return
 
         except requests.exceptions.HTTPError as e:
@@ -402,7 +402,9 @@ def attach_to_knowledge(
             error_detail = error_data.get("detail")
             status_code = e.response.status_code
             if "duplicate" in error_detail.lower():
-                logger.info(f"File '{file_id}' skipped as it is a duplicate")
+                logger.info("File skipped as it is a duplicate")
+                logger.debug(f"File ID: '{file_id}'")
+                logger.debug(f"Knowledge ID: '{knowledge_id}'")
                 return
             else:
                 if attempt < max_retries - 1:
