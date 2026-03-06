@@ -17,6 +17,7 @@ def get_zotero_data(
 ) -> list[dict]:
     """
     Retrieve data from a Zotero SQLite database.
+    Output is filtered by file extension.
 
     Args:
         db_path (str): Path to the Zotero SQLite database.
@@ -25,7 +26,15 @@ def get_zotero_data(
         retry_delay (int, optional): Delay in seconds between retry attempts.
 
     Returns:
-        list[dict]: A list of dictionaries with the extracted data.
+    list[dict]: A list of dictionaries, each containing:
+        - item_id (str): The ID of the Zotero item.
+        - item_name (str): The name of the item.
+        - item_type (str): The file extension of the item.
+        - item_path (str): The full path to the item.
+        - last_modified (int): When the item was last modified as a Unix timestamp.
+        - collection_id (int): The ID of the collection.
+        - collection_name (str): The name of the collection.
+        - collection_parent (str|None): The name of the parent collection, if any.
 
     Raises:
         SystemExit: If the database file does not exist, or if all retry attempts fail due to a database error or unexpected exception.

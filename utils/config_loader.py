@@ -13,11 +13,17 @@ def load_logging_config(config_path: str = "config.toml") -> dict:
         config_path: Path to TOML file (default: "config.toml").
 
     Returns:
-        Dict: Parsed config with validated log level.
+        dict: A dictionary containing the following keys:
+            - log_level (int): The logging level as an integer.
+            - log_file (str): Path to the log file.
+            - max_log_size (int): Maximum log file size in bytes.
+            - backup_count (int): Number of backup log files to keep.
+            - enable_stdout (bool): Whether to enable stdout logging.
 
     Raises:
         FileNotFoundError: If config file doesn’t exist.
         ValueError: If max_log_size or backup_count are not integers.
+        TypeError: If enable_stdout is not a boolean.
         Exception: If any other error occurs.
     """
     try:
@@ -85,11 +91,15 @@ def load_openwebui_config(config_path: str = "config.toml") -> dict:
         config_path: Path to TOML file (default: "config.toml").
 
     Returns:
-        Dict: Parsed config with validated log level.
+        dict: A dictionary containing the following keys:
+            - url (str): The Open WebUI base URL.
+            - user_name (str): The Open WebUI username.
+            - user_api_key (str): The Open WebUI API key, which must start with "sk-".
 
     Raises:
         FileNotFoundError: If config file doesn’t exist.
-        ValueError: If max_log_size or backup_count are not integers.
+        ValueError: If the URL is invalid or the API key does not start with "sk-".
+        TypeError: If user_name or user_api_key are not strings.
         Exception: If any other error occurs.
     """
     try:
@@ -145,11 +155,13 @@ def load_main_config(config_path: str = "config.toml") -> dict:
         config_path: Path to TOML file (default: "config.toml").
 
     Returns:
-        Dict: Parsed config with validated log level.
+        dict: A dictionary containing the following keys:
+            - update_delay (int): Delay between updates.
+            - allowed_types (list): List of allowed file types.
 
     Raises:
         FileNotFoundError: If config file doesn’t exist.
-        ValueError: If database file path is invalid.
+        TypeError: If update_delay is not an integer or allowed_types is not a list.
         Exception: If any other error occurs.
     """
     try:
@@ -192,7 +204,7 @@ def load_zotero_config(config_path: str = "config.toml") -> dict:
         config_path: Path to TOML file (default: "config.toml").
 
     Returns:
-        Dict: Parsed config with validated log level.
+        str: The validated path to the Zotero SQLite database.
 
     Raises:
         FileNotFoundError: If config file or database file doesn’t exist.

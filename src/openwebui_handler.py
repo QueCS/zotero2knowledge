@@ -23,7 +23,10 @@ def get_user_knowledge(
         retry_delay (int, optional): Delay in seconds between retry attempts.
 
     Returns:
-        list[dict]: A list of dictionaries, each containing id, name, and write_access.
+        list[dict]: A list of dictionaries each containing:
+            - id (str): The knowledge ID.
+            - name (str): The knowledge name.
+            - write_access (bool): If the current user can write to this knowledge.
 
     Raises:
         SystemExit: If repeated errors occur.
@@ -80,10 +83,10 @@ def create_knowledge(
     Args:
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
-        knowledge_name (str): Base name for the knowledge base. The function prepends "Zotero - " to this name.
+        knowledge_name (str): Base name for the knowledge base. The function prepends "Z2K_{zotero_collection_id} - " to this name.
         zotero_collection_id (int): Corresponding Zotero collection ID.
-        max_retries (int, optional): Maximum number of retry attempts in case of failure. Defaults to 6.
-        retry_delay (int, optional): Delay in seconds between retry attempts. Defaults to 5.
+        max_retries (int, optional): Maximum number of retry attempts in case of failure.
+        retry_delay (int, optional): Delay in seconds between retry attempts.
 
     Returns:
         str: The created knowledge ID.
@@ -141,11 +144,17 @@ def get_knowledge_files(
         api_key (str): Open WebUI API key.
         knowledge_id (str): ID of the knowledge base.
         file_extension (str, optional): Specific file extension to search for (e.g., "pdf", "docx").
-        max_retries (int, optional): Maximum number of retry attempts in case of failure. Defaults to 6.
-        retry_delay (int, optional): Delay in seconds between retry attempts. Defaults to 5.
+        max_retries (int, optional): Maximum number of retry attempts in case of failure.
+        retry_delay (int, optional): Delay in seconds between retry attempts.
 
     Returns:
-        list[dict]: A list of dictionaries, each containing user_id, knowledge_id, file_id, _name, _path and _hash.
+        list[dict]: A list of dictionaries each containing:
+            - user_id (str): The owner of the knowledge.
+            - knowledge_id (str): The knowledge ID.
+            - file_id (str): The file ID.
+            - file_name (str): The file name.
+            - file_path (str): The full path of the file.
+            - file_hash (str): The sha256 hash of the file (after OCR processessing).
 
     Raises:
         SystemExit: If all retry attempts fail due to a request error.
@@ -218,8 +227,8 @@ def upload_file(
         file_path (str): Path of the file to upload.
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
-        max_retries (int, optional): Maximum number of retry attempts. Defaults to 6.
-        retry_delay (int, optional): Delay between retries (in seconds). Defaults to 5.
+        max_retries (int, optional): Maximum number of retry attempts.
+        retry_delay (int, optional): Delay between retries (in seconds).
 
     Returns:
         str: The ID of the uploaded file.
@@ -286,12 +295,14 @@ def wait_for_processing(
         file_id (str): ID of the uploaded file.
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
-        polling_delay (int, optional): Polling delay (in seconds). Defaults to 1.
-        processing_timeout (int, optional): Timeout for file processing (in seconds). Defaults to 300.
-        max_retries (int, optional): Maximum number of retry attempts. Defaults to 6.
-        retry_delay (int, optional): Delay between retries (in seconds). Defaults to 5.
+        polling_delay (int, optional): Polling delay (in seconds).
+        processing_timeout (int, optional): Timeout for file processing (in seconds).
+        max_retries (int, optional): Maximum number of retry attempts.
+        retry_delay (int, optional): Delay between retries (in seconds).
 
     Raises:
+        RuntimeError: If the file processing fails.
+        TimeoutError: If the file processing times out.
         SystemExit: If all retry attempts fail.
     """
     headers = {
@@ -364,8 +375,8 @@ def attach_to_knowledge(
         knowledge_id (str): ID of the knowledge base.
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
-        max_retries (int, optional): Maximum number of retry attempts. Defaults to 6.
-        retry_delay (int, optional): Delay between retries (in seconds). Defaults to 5.
+        max_retries (int, optional): Maximum number of retry attempts.
+        retry_delay (int, optional): Delay between retries (in seconds).
 
     Raises:
         SystemExit: If all retry attempts fail.
@@ -434,13 +445,10 @@ def add_file_to_knowledge(
         knowledge_id (str): ID of the knowledge base.
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
-        polling_delay (int, optional): Polling delay (in seconds). Defaults to 1.
-        processing_timeout (int, optional): Timeout for file processing (in seconds). Defaults to 300.
-        max_retries (int, optional): Maximum number of retry attempts. Defaults to 6.
-        retry_delay (int, optional): Delay between retries (in seconds). Defaults to 5.
-
-    Raises:
-        SystemExit: If any step fails after all retry attempts.
+        polling_delay (int, optional): Polling delay (in seconds).
+        processing_timeout (int, optional): Timeout for file processing (in seconds).
+        max_retries (int, optional): Maximum number of retry attempts.
+        retry_delay (int, optional): Delay between retries (in seconds).
     """
     file_id = upload_file(file_path, openwebui_url, api_key, max_retries, retry_delay)
     wait_for_processing(
