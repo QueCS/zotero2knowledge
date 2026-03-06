@@ -159,7 +159,19 @@ def load_main_config(config_path: str = "config.toml") -> dict:
     except Exception as e:
         raise Exception(f"Failed to parse update_delay {e}")
 
-    return update_delay
+    try:
+        allowed_types = config.get("MAIN", {}).get("allowed_types")
+        if not isinstance(allowed_types, list):
+            raise TypeError(
+                f"Config update_delay must be a list, got {type(update_delay).__name__} instead"
+            )
+    except Exception as e:
+        raise Exception(f"Failed to parse update_delay {e}")
+
+    return {
+        "update_delay": update_delay,
+        "allowed_types": allowed_types,
+    }
 
 
 def load_zotero_config(config_path: str = "config.toml") -> dict:

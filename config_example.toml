@@ -5,7 +5,8 @@ max_log_size = 5                  # Integer: Log file maximum size (in MB)
 backup_count = 4                  # Integer: Number of backup log files
 
 [MAIN]
-update_delay = 60 # Int: Time to wait (in seconds) between consecutive knowledge updates
+update_delay = 60       # Int: Time to wait (in seconds) between consecutive knowledge updates
+allowed_types = ["pdf"] # List of str: File types to transfer from Zotero to Open WebUI
 
 [OPENWEBUI]
 url = ""          # String: The URL to your Open WebUI instance

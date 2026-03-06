@@ -10,13 +10,17 @@ logger = setup_logger()
 
 
 def get_zotero_data(
-    db_path: str, max_retries: int = 6, retry_delay: int = 5
+    db_path: str,
+    allowed_types: list[str] = ["pdf"],
+    max_retries: int = 6,
+    retry_delay: int = 5,
 ) -> list[dict]:
     """
     Retrieve data from a Zotero SQLite database.
 
     Args:
         db_path (str): Path to the Zotero SQLite database.
+        allowed_types (list[str], optional): List of file extensions to be included in output.
         max_retries (int, optional): Maximum number of retry attempts in case of failure.
         retry_delay (int, optional): Delay in seconds between retry attempts.
 
@@ -89,7 +93,7 @@ def get_zotero_data(
             logger.info(
                 f"Successfully extracted data from {len(result)} items from the database"
             )
-            return result
+            return [entry for entry in result if entry["item_type"] in allowed_types]
 
         except sqlite3.Error as e:
             if attempt < max_retries - 1:
