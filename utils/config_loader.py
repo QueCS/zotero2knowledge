@@ -59,11 +59,21 @@ def load_logging_config(config_path: str = "config.toml") -> dict:
     except Exception as e:
         raise Exception(f"Failed to parse backup_count {e}")
 
+    try:
+        enable_stdout = config.get("LOGGING", {}).get("enable_stdout")
+        if not isinstance(enable_stdout, bool):
+            raise TypeError(
+                f"Config enable_stdout must be a bool, got {type(enable_stdout).__name__} instead"
+            )
+    except Exception as e:
+        raise Exception(f"Failed to parse user_name {e}")
+
     return {
         "log_level": log_level_int,
         "log_file": log_file,
         "max_log_size": max_log_size_int,
         "backup_count": backup_count_int,
+        "enable_stdout": enable_stdout,
     }
 
 

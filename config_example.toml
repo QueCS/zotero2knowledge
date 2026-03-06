@@ -3,6 +3,7 @@ level = "INFO"                    # String: Log level (DEBUG, INFO, WARNING, ERR
 log_file = "zotero2knowledge.log" # String: Log file name
 max_log_size = 5                  # Integer: Log file maximum size (in MB)
 backup_count = 4                  # Integer: Number of backup log files
+enable_stdout = true              # Boolean: true to also output logs to stdout (recommended for docker), false not to
 
 [MAIN]
 update_delay = 60       # Int: Time to wait (in seconds) between consecutive knowledge updates
