@@ -21,73 +21,79 @@ from openwebui_handler import (
 
 import time
 
-while True:
-    iterations = 0
 
-    # Parse config
-    logger = setup_logger()
-    main_config = load_main_config("config.toml")
-    update_delay = main_config["update_delay"]
-    allowed_types = main_config["allowed_types"]
-    openwebui_config = load_openwebui_config("config.toml")
-    openwebui_url = openwebui_config["url"]
-    openwebui_user_name = openwebui_config["user_name"]
-    openwebui_user_api_key = openwebui_config["user_api_key"]
-    db_path = load_zotero_config("config.toml")
+def main():
+    while True:
+        iterations = 0
 
-    # Check current Zotero database state
-    zotero_items = get_zotero_data(db_path=db_path, allowed_types=allowed_types)
-    zotero_items_count = len(zotero_items)
+        # Parse config
+        logger = setup_logger()
+        main_config = load_main_config("config.toml")
+        update_delay = main_config["update_delay"]
+        allowed_types = main_config["allowed_types"]
+        openwebui_config = load_openwebui_config("config.toml")
+        openwebui_url = openwebui_config["url"]
+        openwebui_user_name = openwebui_config["user_name"]
+        openwebui_user_api_key = openwebui_config["user_api_key"]
+        db_path = load_zotero_config("config.toml")
 
-    for item in zotero_items:
-        # Refresh Open WebUI knowledge list
-        knowledge_list = get_user_knowledge(
-            openwebui_url=openwebui_url,
-            api_key=openwebui_user_api_key,
-            user_name=openwebui_user_name,
-        )
-        iterations += 1
-        logger.debug(f"({iterations}/{zotero_items_count}) Working on {item}")
+        # Check current Zotero database state
+        zotero_items = get_zotero_data(db_path=db_path, allowed_types=allowed_types)
+        zotero_items_count = len(zotero_items)
 
-        # Construct the knowledge name for this item's collection
-        collection_id = item["collection_id"]
-        collection_name = item["collection_name"]
-        collection_parent = item["collection_parent"]
-        if collection_parent:
-            knowledge_name = f"{collection_name} ({collection_parent})"
-        else:
-            knowledge_name = f"{collection_name}"
-
-        # Create the corresponding knowledge if it doesn't exist
-        if any(
-            f"Z2K_{collection_id} - {knowledge_name}" in k["name"]
-            for k in knowledge_list
-        ):
-            for k in knowledge_list:
-                if knowledge_name in k["name"]:
-                    knowledge_id = k["id"]
-            logger.debug(f"Knowledge Z2K_{knowledge_name} already exists")
-        else:
-            knowledge_id = create_knowledge(
+        for item in zotero_items:
+            # Refresh Open WebUI knowledge list
+            knowledge_list = get_user_knowledge(
                 openwebui_url=openwebui_url,
                 api_key=openwebui_user_api_key,
-                knowledge_name=knowledge_name,
-                zotero_collection_id=collection_id,
+                user_name=openwebui_user_name,
             )
+            iterations += 1
+            logger.debug(f"({iterations}/{zotero_items_count}) Working on {item}")
 
-        # List files in this knowledge
-        knowledge_files = get_knowledge_files(
-            openwebui_url=openwebui_url,
-            api_key=openwebui_user_api_key,
-            knowledge_id=knowledge_id,
-        )
+            # Construct the knowledge name for this item's collection
+            collection_id = item["collection_id"]
+            collection_name = item["collection_name"]
+            collection_parent = item["collection_parent"]
+            if collection_parent:
+                knowledge_name = f"{collection_name} ({collection_parent})"
+            else:
+                knowledge_name = f"{collection_name}"
 
-        # Add the zotero item to knowledge if not already present
-        if not any(item["item_name"] in f["file_name"] for f in knowledge_files):
-            add_file_to_knowledge(
-                file_path=item["item_path"],
+            # Create the corresponding knowledge if it doesn't exist
+            if any(
+                f"Z2K_{collection_id} - {knowledge_name}" in k["name"]
+                for k in knowledge_list
+            ):
+                for k in knowledge_list:
+                    if knowledge_name in k["name"]:
+                        knowledge_id = k["id"]
+                logger.debug(f"Knowledge Z2K_{knowledge_name} already exists")
+            else:
+                knowledge_id = create_knowledge(
+                    openwebui_url=openwebui_url,
+                    api_key=openwebui_user_api_key,
+                    knowledge_name=knowledge_name,
+                    zotero_collection_id=collection_id,
+                )
+
+            # List files in this knowledge
+            knowledge_files = get_knowledge_files(
+                openwebui_url=openwebui_url,
+                api_key=openwebui_user_api_key,
                 knowledge_id=knowledge_id,
-                openwebui_url=openwebui_url,
-                api_key=openwebui_user_api_key,
             )
-    time.sleep(update_delay)
+
+            # Add the zotero item to knowledge if not already present
+            if not any(item["item_name"] in f["file_name"] for f in knowledge_files):
+                add_file_to_knowledge(
+                    file_path=item["item_path"],
+                    knowledge_id=knowledge_id,
+                    openwebui_url=openwebui_url,
+                    api_key=openwebui_user_api_key,
+                )
+        time.sleep(update_delay)
+
+
+if __name__ == "__main__":
+    main()
