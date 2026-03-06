@@ -1,4 +1,4 @@
-from utils.config_loader import load_config
+from utils.config_loader import load_logging_config
 import logging
 from logging.handlers import RotatingFileHandler
 
@@ -11,7 +11,7 @@ def setup_logger():
         Exception: If loading the config fails.
     """
     try:
-        config = load_config()
+        config = load_logging_config()
     except Exception as e:
         raise Exception(f"Failed to load config: {e}")
 

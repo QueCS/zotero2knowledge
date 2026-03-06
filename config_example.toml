@@ -3,3 +3,6 @@ level = "INFO"                    # String: Log level (DEBUG, INFO, WARNING, ERR
 log_file = "zotero2knowledge.log" # String: Log file name
 max_log_size = 5                  # Integer: Log file maximum size (in MB)
 backup_count = 4                  # Integer: Number of backup log files
+
+[ZOTERO]
+db_path = "" # String: The path to your zotero.sqlite file (see https://www.zotero.org/support/zotero_data)

@@ -1,8 +1,10 @@
 import tomli
 import logging
+from pathlib import Path
+import os
 
 
-def load_config(config_path: str = "config.toml") -> dict:
+def load_logging_config(config_path: str = "config.toml") -> dict:
     """
     Load and parse config from TOML file.
 
@@ -62,3 +64,38 @@ def load_config(config_path: str = "config.toml") -> dict:
         "max_log_size": max_log_size_int,
         "backup_count": backup_count_int,
     }
+
+
+def load_zotero_config(config_path: str = "config.toml") -> dict:
+    """
+    Load and parse config from TOML file.
+
+    Args:
+        config_path: Path to TOML file (default: "config.toml").
+
+    Returns:
+        Dict: Parsed config with validated log level.
+
+    Raises:
+        FileNotFoundError: If config file or database file doesn’t exist.
+        ValueError: If database file path is invalid.
+        Exception: If any other error occurs.
+    """
+    try:
+        with open(config_path, "rb") as f:
+            config = tomli.load(f)
+    except FileNotFoundError:
+        raise FileNotFoundError(f"Config file not found at {config_path}")
+    except Exception as e:
+        raise Exception(f"Failed to parse {config_path}: {e}")
+
+    try:
+        db_path = config.get("ZOTERO", {}).get("db_path")
+        if not os.path.exists(db_path):
+            raise FileNotFoundError(f"Path '{db_path}' does not exist")
+        if not Path(db_path):
+            raise ValueError(f"Invalid path: '{db_path}'")
+    except Exception as e:
+        raise Exception(f"Failed to parse db_path {e}")
+
+    return db_path
