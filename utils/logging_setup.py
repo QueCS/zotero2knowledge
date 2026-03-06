@@ -1,6 +1,7 @@
 from utils.config_loader import load_logging_config
 import logging
 import sys
+import os
 from logging.handlers import RotatingFileHandler
 
 
@@ -17,11 +18,15 @@ def setup_logger():
         "%(asctime)s %(levelname)s %(module)s - %(funcName)s(): %(message)s"
     )
 
+    log_dir = "logs"
+    os.makedirs(log_dir, exist_ok=True)
+    log_file_path = os.path.join(log_dir, config["log_file"])
+
     if logger.handlers:
         logger.handlers.clear()
 
     file_handler = RotatingFileHandler(
-        filename=f"logs/{config['log_file']}",
+        filename=log_file_path,
         maxBytes=config["max_log_size"],
         backupCount=config["backup_count"],
     )
