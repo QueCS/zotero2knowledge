@@ -1,6 +1,5 @@
 import tomli
 import logging
-from pathlib import Path
 import os
 from urllib.parse import urlparse
 
@@ -208,6 +207,7 @@ def load_zotero_config(config_path: str = "config.toml") -> dict:
 
     Raises:
         FileNotFoundError: If config file or database file doesn’t exist.
+        TypeError: If db_path is not a string.
         ValueError: If database file path is invalid.
         Exception: If any other error occurs.
     """
@@ -221,10 +221,12 @@ def load_zotero_config(config_path: str = "config.toml") -> dict:
 
     try:
         db_path = config.get("ZOTERO", {}).get("db_path")
+        if not isinstance(db_path, str):
+            raise TypeError(
+                f"Config db_path must be a string, got {type(db_path).__name__} instead"
+            )
         if not os.path.exists(db_path):
             raise FileNotFoundError(f"Path '{db_path}' does not exist")
-        if not Path(db_path):
-            raise ValueError(f"Invalid path: '{db_path}'")
     except Exception as e:
         raise Exception(f"Failed to parse db_path {e}")
 
