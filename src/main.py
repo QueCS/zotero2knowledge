@@ -61,14 +61,13 @@ def main():
                 knowledge_name = f"{collection_name}"
 
             # Create the corresponding knowledge if it doesn't exist
-            if any(
-                f"Z2K_{collection_id} - {knowledge_name}" in k["name"]
-                for k in knowledge_list
-            ):
-                for k in knowledge_list:
-                    if knowledge_name in k["name"]:
-                        knowledge_id = k["id"]
-                logger.debug(f"Knowledge Z2K_{knowledge_name} already exists")
+            for knowledge in knowledge_list:
+                if knowledge["name"] == f"Z2K_{collection_id} - {knowledge_name}":
+                    knowledge_id = knowledge["id"]
+                    logger.debug(
+                        f"Knowledge Z2K_{collection_id} - {knowledge_name} already exists"
+                    )
+                    break
             else:
                 knowledge_id = create_knowledge(
                     openwebui_url=openwebui_url,
