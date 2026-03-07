@@ -72,18 +72,16 @@ def create_knowledge(
     openwebui_url: str,
     api_key: str,
     knowledge_name: str,
-    zotero_collection_id: int,
     max_retries: int = 6,
     retry_delay: int = 5,
 ) -> str:
     """
-    Create a new Open WebUI knowledge with standardized name and description.
+    Create a new Open WebUI knowledge with standardized description.
 
     Args:
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
-        knowledge_name (str): Base name for the knowledge base. The function prepends "Z2K_{zotero_collection_id} - " to this name.
-        zotero_collection_id (int): Corresponding Zotero collection ID.
+        knowledge_name (str): Name for the knowledge base.
         max_retries (int, optional): Maximum number of retry attempts in case of failure.
         retry_delay (int, optional): Delay in seconds between retry attempts.
 
@@ -99,7 +97,7 @@ def create_knowledge(
         "Content-Type": "application/json",
     }
     payload = {
-        "name": f"Z2K_{zotero_collection_id} - {knowledge_name}",
+        "name": knowledge_name,
         "description": "Created by zotero2knowledge, do not manually edit !",
     }
 
@@ -109,9 +107,7 @@ def create_knowledge(
             response.raise_for_status()
             response_data = response.json()
             knowledge_id = response_data["id"]
-            logger.info(
-                f"Created new knowledge 'Z2K_{zotero_collection_id} - {knowledge_name}'"
-            )
+            logger.info(f"Created new knowledge '{knowledge_name}'")
             logger.debug(f"ID: '{knowledge_id}'")
             return knowledge_id
 

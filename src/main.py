@@ -56,24 +56,23 @@ def main():
             collection_name = item["collection_name"]
             collection_parent = item["collection_parent"]
             if collection_parent:
-                knowledge_name = f"{collection_name} ({collection_parent})"
+                knowledge_name = (
+                    f"Z2K_{collection_id} - {collection_name} ({collection_parent})"
+                )
             else:
-                knowledge_name = f"{collection_name}"
+                knowledge_name = f"Z2K_{collection_id} - {collection_name}"
 
             # Create the corresponding knowledge if it doesn't exist
             for knowledge in knowledge_list:
-                if knowledge["name"] == f"Z2K_{collection_id} - {knowledge_name}":
+                if knowledge["name"] == knowledge_name:
                     knowledge_id = knowledge["id"]
-                    logger.debug(
-                        f"Knowledge Z2K_{collection_id} - {knowledge_name} already exists"
-                    )
+                    logger.debug(f"Knowledge {knowledge_name} already exists")
                     break
             else:
                 knowledge_id = create_knowledge(
                     openwebui_url=openwebui_url,
                     api_key=openwebui_user_api_key,
                     knowledge_name=knowledge_name,
-                    zotero_collection_id=collection_id,
                 )
 
             # List files in this knowledge
