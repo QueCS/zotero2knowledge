@@ -87,6 +87,7 @@ def main():
                 add_file_to_knowledge(
                     file_path=item["item_path"],
                     knowledge_id=knowledge_id,
+                    knowledge_name=knowledge_name,
                     openwebui_url=openwebui_url,
                     api_key=openwebui_user_api_key,
                 )

@@ -356,6 +356,7 @@ def wait_for_processing(
 def attach_to_knowledge(
     file_id: str,
     knowledge_id: str,
+    knowledge_name: str,
     openwebui_url: str,
     api_key: str,
     max_retries: int = 6,
@@ -367,6 +368,7 @@ def attach_to_knowledge(
     Args:
         file_id (str): ID of the processed file.
         knowledge_id (str): ID of the knowledge base.
+        knowledge_name (str): Name of the knowledge base.
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
         max_retries (int, optional): Maximum number of retry attempts.
@@ -388,7 +390,7 @@ def attach_to_knowledge(
                 json={"file_id": file_id},
             )
             attach_response.raise_for_status()
-            logger.info("File attached to knowledge")
+            logger.info(f"File attached to knowledge '{knowledge_name}'")
             logger.debug(f"File ID: '{file_id}'")
             logger.debug(f"Knowledge ID: '{knowledge_id}'")
             return
@@ -398,36 +400,41 @@ def attach_to_knowledge(
             error_detail = error_data.get("detail")
             status_code = e.response.status_code
             if "duplicate" in error_detail.lower():
-                logger.info("File skipped as it is a duplicate")
+                logger.info(
+                    f"File skipped as it is a duplicate in knowledge '{knowledge_name}'"
+                )
                 logger.debug(f"File ID: '{file_id}'")
                 logger.debug(f"Knowledge ID: '{knowledge_id}'")
                 return
             else:
                 if attempt < max_retries - 1:
                     logger.warning(
-                        f"Attaching attempt {attempt + 1}/{max_retries} failed with status {status_code}: {error_detail}"
+                        f"Attaching file to '{knowledge_name}' (attempt {attempt + 1}/{max_retries}) failed with status {status_code}: {error_detail}"
                     )
                     time.sleep(retry_delay)
                 else:
                     logger.critical(
-                        f"Attaching failed after {max_retries} attempts with status {status_code}: {error_detail}"
+                        f"Attaching file to '{knowledge_name}' failed after {max_retries} attempts with status {status_code}: {error_detail}"
                     )
                     raise SystemExit(1)
 
         except requests.exceptions.RequestException as e:
             if attempt < max_retries - 1:
                 logger.warning(
-                    f"Attaching attempt {attempt + 1}/{max_retries} failed: {e}"
+                    f"Attaching file to '{knowledge_name}' (attempt {attempt + 1}/{max_retries}) failed: {e}"
                 )
                 time.sleep(retry_delay)
             else:
-                logger.critical(f"Attaching failed after {max_retries} attempts: {e}")
+                logger.critical(
+                    f"Attaching file to '{knowledge_name}' failed after {max_retries} attempts: {e}"
+                )
                 raise SystemExit(1)
 
 
 def add_file_to_knowledge(
     file_path: str,
     knowledge_id: str,
+    knowledge_name: str,
     openwebui_url: str,
     api_key: str,
     polling_delay: int = 10,
@@ -441,6 +448,7 @@ def add_file_to_knowledge(
     Args:
         file_path (str): Path of the file to add.
         knowledge_id (str): ID of the knowledge base.
+        knowledge_name (str): Name of the knowledge base.
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
         polling_delay (int, optional): Polling delay (in seconds).
@@ -459,5 +467,11 @@ def add_file_to_knowledge(
         retry_delay,
     )
     attach_to_knowledge(
-        file_id, knowledge_id, openwebui_url, api_key, max_retries, retry_delay
+        file_id,
+        knowledge_id,
+        knowledge_name,
+        openwebui_url,
+        api_key,
+        max_retries,
+        retry_delay,
     )
