@@ -8,6 +8,7 @@ from utils import (
     load_main_config,
     load_openwebui_config,
     load_zotero_config,
+    monitor_directory,
 )
 
 from zotero_handler import get_zotero_data
@@ -18,8 +19,6 @@ from openwebui_handler import (
     get_knowledge_files,
     add_file_to_knowledge,
 )
-
-import time
 
 
 def main():
@@ -35,7 +34,13 @@ def main():
         openwebui_url = openwebui_config["url"]
         openwebui_user_name = openwebui_config["user_name"]
         openwebui_user_api_key = openwebui_config["user_api_key"]
-        db_path = load_zotero_config("config.toml")
+        zotero_config = load_zotero_config("config.toml")
+        db_path = zotero_config["db_path"]
+        storage_directory = zotero_config["storage_directory"]
+
+        # Monitor Zotero's storage directory
+        if not monitor_directory(storage_directory, update_delay):
+            continue
 
         # Check current Zotero database state
         zotero_items = get_zotero_data(db_path=db_path, allowed_types=allowed_types)
@@ -91,8 +96,6 @@ def main():
                     openwebui_url=openwebui_url,
                     api_key=openwebui_user_api_key,
                 )
-        logger.info(f"Sleeping for {update_delay}s")
-        time.sleep(update_delay)
 
 
 if __name__ == "__main__":

@@ -14,5 +14,6 @@ url = ""          # String: The URL to your Open WebUI instance
 user_name = ""    # String: The user name of the user to sync the collections with
 user_api_key = "" # String: This same user Open WebUI API key
 
-[ZOTERO]
-db_path = "" # String: The path to your zotero.sqlite file (see https://www.zotero.org/support/zotero_data)
+[ZOTERO]               # See https://www.zotero.org/support/zotero_data
+db_path = ""           # String: The path to your zotero.sqlite file
+storage_directory = "" # String: The path to your zotero storage directory

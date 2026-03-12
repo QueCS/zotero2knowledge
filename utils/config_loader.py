@@ -230,4 +230,15 @@ def load_zotero_config(config_path: str = "config.toml") -> dict:
     except Exception as e:
         raise Exception(f"Failed to parse db_path {e}")
 
-    return db_path
+    try:
+        storage_directory = config.get("ZOTERO", {}).get("storage_directory")
+        if not isinstance(storage_directory, str):
+            raise TypeError(
+                f"Config storage_directory must be a string, got {type(storage_directory).__name__} instead"
+            )
+        if not os.path.exists(storage_directory):
+            raise FileNotFoundError(f"Path '{storage_directory}' does not exist")
+    except Exception as e:
+        raise Exception(f"Failed to parse storage_directory {e}")
+
+    return {"db_path": db_path, "storage_directory": storage_directory}
