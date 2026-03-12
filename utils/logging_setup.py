@@ -12,11 +12,15 @@ def setup_logger():
     config = load_logging_config()
 
     logger = logging.getLogger()
-    logger.setLevel(config["log_level"])
+    log_level_str = config["log_level"]
+    logger.setLevel(log_level_str)
 
-    formatter = logging.Formatter(
-        "%(asctime)s %(levelname)s %(module)s - %(funcName)s: %(message)s"
-    )
+    if log_level_str == "DEBUG":
+        formatter = logging.Formatter(
+            "%(asctime)s %(levelname)s %(module)s - %(funcName)s: %(message)s"
+        )
+    else:
+        formatter = logging.Formatter("%(asctime)s %(levelname)s: %(message)s")
 
     log_dir = "logs"
     os.makedirs(log_dir, exist_ok=True)
