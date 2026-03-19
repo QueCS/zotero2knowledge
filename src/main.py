@@ -8,7 +8,7 @@ from utils import (
     load_main_config,
     load_openwebui_config,
     load_zotero_config,
-    monitor_directory,
+    monitor_db,
 )
 
 from zotero_handler import get_zotero_data
@@ -19,6 +19,7 @@ from openwebui_handler import (
     delete_knowledge,
     get_knowledge_files,
     add_file_to_knowledge,
+    delete_file,
 )
 
 
@@ -36,11 +37,10 @@ def main():
         openwebui_user_api_key = openwebui_config["user_api_key"]
         zotero_config = load_zotero_config("config.toml")
         db_path = zotero_config["db_path"]
-        storage_directory = zotero_config["storage_directory"]
 
         # Monitor Zotero's storage directory (skipped if the script just launched)
         if not startup:
-            if not monitor_directory(storage_directory, update_delay):
+            if not monitor_db(db_path, update_delay):
                 continue
         else:
             logger.info("Zotero2Knowledge initialized")

@@ -14,7 +14,7 @@ class ChangeHandler(FileSystemEventHandler):
         self.change_detected = True
 
 
-def monitor_directory(path: str, update_delay: int = 60) -> bool:
+def monitor_db(path: str, update_delay: int = 60) -> bool:
     event_handler = ChangeHandler()
     observer = PollingObserver()
     observer.schedule(event_handler, path, recursive=True)
