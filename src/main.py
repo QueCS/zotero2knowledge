@@ -61,18 +61,8 @@ def main():
             iterations += 1
             logger.debug(f"({iterations}/{zotero_items_count}) Working on {item}")
 
-            # Construct the knowledge name for this item's collection
-            collection_id = item["collection_id"]
-            collection_name = item["collection_name"]
-            collection_parent = item["collection_parent"]
-            if collection_parent:
-                knowledge_name = (
-                    f"Z2K_{collection_id} - {collection_name} ({collection_parent})"
-                )
-            else:
-                knowledge_name = f"Z2K_{collection_id} - {collection_name}"
-
             # Create the corresponding knowledge if it doesn't exist
+            knowledge_name = item["collection_knowledge_name"]
             for knowledge in knowledge_list:
                 if knowledge["name"] == knowledge_name:
                     knowledge_id = knowledge["id"]

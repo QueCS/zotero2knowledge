@@ -35,6 +35,7 @@ def get_zotero_data(
         - collection_id (int): The ID of the collection.
         - collection_name (str): The name of the collection.
         - collection_parent (str|None): The name of the parent collection, if any.
+        - collection_knowledge_name (str): The name of the Open WebUI knowledge to use for this collection.
 
     Raises:
         SystemExit: If the database file does not exist, or if all retry attempts fail due to a database error or unexpected exception.
@@ -96,6 +97,11 @@ def get_zotero_data(
                     "collection_id": row[5],
                     "collection_name": row[6],
                     "collection_parent": row[7],
+                    "collection_knowledge_name": (
+                        f"Z2K_{row[5]} - {row[6]} ({row[7]})"
+                        if row[7] is not None
+                        else f"Z2K_{row[5]} - {row[6]}"
+                    ),
                 }
                 for row in rows
             ]
