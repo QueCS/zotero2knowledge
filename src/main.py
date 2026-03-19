@@ -67,6 +67,36 @@ def main():
                     knowledge_name=knowledge["name"],
                 )
 
+        # Delete Open WebUI knowledge-attached file if corresponding Zotero-attached file doesn't existe anymore
+        knowledge_list = get_user_knowledge(
+            openwebui_url=openwebui_url,
+            api_key=openwebui_user_api_key,
+            user_name=openwebui_user_name,
+        )
+        for knowledge in knowledge_list:
+            filtered_zotero_items = [
+                item
+                for item in zotero_items
+                if item.get("collection_knowledge_name") == knowledge["name"]
+            ]
+            files = get_knowledge_files(
+                openwebui_url=openwebui_url,
+                api_key=openwebui_user_api_key,
+                knowledge_id=knowledge["id"],
+            )
+            for file in files:
+                if file["file_name"] not in (
+                    item["item_name"] for item in filtered_zotero_items
+                ):
+                    delete_file(
+                        openwebui_url=openwebui_url,
+                        api_key=openwebui_user_api_key,
+                        file_id=file["file_id"],
+                        file_name=file["file_name"],
+                        knowledge_id=knowledge["id"],
+                        knowledge_name=knowledge["name"],
+                    )
+
         # Add Zotero items if absent in knowledge base
         iterations = 0
         for item in zotero_items:

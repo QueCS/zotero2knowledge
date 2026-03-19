@@ -1,8 +1,6 @@
 # Zotero2Knowledge
 
-Zotero2Knowledge injects local [Zotero](https://www.zotero.org/) Collection attachments into [Open Web UI](https://docs.openwebui.com/) Knowledge system for a smoother integration between these tools.
-
-The current implementation creates an Open WebUI Knowledge per Zotero Collection if needed and uploads its content to it if absent and deletes any Open WebUI Knowledge for which no Zotero Collection exists anymore.
+Zotero2Knowledge is a one-way synchronization tool that automatically updates [Open Web UI](https://docs.openwebui.com/) Knowledges with your local [Zotero](https://www.zotero.org/) Collections, enabling seamless references management and usage within Open Web UI.
 
 ## Using the tool through docker
 
@@ -28,7 +26,3 @@ docker run -d -v $zotero_data_dir:$zotero_data_dir \
 --name zotero2knowledge \
 $(docker build -q .)
 ```
-
-## To-Do List
-
-- Delete Knowledge-attached files if they are deleted from their corresponding Collection.

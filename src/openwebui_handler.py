@@ -524,3 +524,59 @@ def add_file_to_knowledge(
         max_retries,
         retry_delay,
     )
+
+
+def delete_file(
+    openwebui_url: str,
+    api_key: str,
+    file_id: str,
+    file_name: str = "Unknown",
+    knowledge_id: str = "Unknown",
+    knowledge_name: str = "Unknown",
+    max_retries: int = 6,
+    retry_delay: int = 5,
+) -> str:
+    """
+    Delete any given file uploaded to Open WebUI.
+
+    Args:
+        openwebui_url (str): Open WebUI base URL.
+        api_key (str): Open WebUI API key.
+        file_id (str): ID of the file to delete.
+        file_name (str, optional): Name of the file to delete.
+        knowledge_id (str, optional): ID of the knowledge the file to delete is attached to (for logging).
+        knowledge_name (str, optional): Name of the knowledge the file to delete is attached to (for logging).
+        max_retries (int, optional): Maximum number of retry attempts in case of failure.
+        retry_delay (int, optional): Delay in seconds between retry attempts.
+
+    Returns:
+        file_id (str): ID of the deleted file.
+
+    Raises:
+        SystemExit: If all retry attempts fail due to a request error.
+    """
+    url = f"{openwebui_url}/api/v1/files/{file_id}"
+    headers = {"Authorization": f"Bearer {api_key}"}
+
+    for attempt in range(max_retries):
+        try:
+            response = requests.delete(url, headers=headers)
+            response.raise_for_status()
+            logger.info(
+                f"Deleted '{file_name}' from knowledge '{knowledge_name}' since removed from matching zotero collection"
+            )
+            logger.debug(f"File ID: '{file_id}'")
+            logger.debug(f"Knowledge ID: '{knowledge_id}'")
+            return file_id
+
+        except requests.exceptions.RequestException as e:
+            if attempt < max_retries - 1:
+                logger.warning(
+                    f"Failed to delete file (attempt {attempt + 1}/{max_retries}): {e}"
+                )
+                time.sleep(retry_delay)
+            else:
+                logger.critical(
+                    f"Failed to delete file (attempt {attempt + 1}/{max_retries}): {e}"
+                )
+                raise SystemExit(1)
