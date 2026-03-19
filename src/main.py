@@ -16,6 +16,7 @@ from zotero_handler import get_zotero_data
 from openwebui_handler import (
     get_user_knowledge,
     create_knowledge,
+    delete_knowledge,
     get_knowledge_files,
     add_file_to_knowledge,
 )
@@ -48,6 +49,23 @@ def main():
         # Check current Zotero database state
         zotero_items = get_zotero_data(db_path=db_path, allowed_types=allowed_types)
         zotero_items_count = len(zotero_items)
+
+        # Delete Open WebUI knowledge if corresponding Zotero collection doesn't existe anymore
+        knowledge_list = get_user_knowledge(
+            openwebui_url=openwebui_url,
+            api_key=openwebui_user_api_key,
+            user_name=openwebui_user_name,
+        )
+        for knowledge in knowledge_list:
+            if knowledge["name"] not in (
+                item["collection_knowledge_name"] for item in zotero_items
+            ):
+                delete_knowledge(
+                    openwebui_url=openwebui_url,
+                    api_key=openwebui_user_api_key,
+                    knowledge_id=knowledge["id"],
+                    knowledge_name=knowledge["name"],
+                )
 
         # Add Zotero items if absent in knowledge base
         iterations = 0

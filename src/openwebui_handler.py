@@ -124,6 +124,51 @@ def create_knowledge(
                 raise SystemExit(1)
 
 
+def delete_knowledge(
+    openwebui_url: str,
+    api_key: str,
+    knowledge_id: str,
+    knowledge_name: str = "Unknown",
+    max_retries: int = 6,
+    retry_delay: int = 5,
+) -> str:
+    """
+    Delete any given Open WebUI knowledge.
+
+    Args:
+        openwebui_url (str): Open WebUI base URL.
+        api_key (str): Open WebUI API key.
+        knowledge_id (str): ID of the knowledge base.
+        max_retries (int, optional): Maximum number of retry attempts in case of failure.
+        retry_delay (int, optional): Delay in seconds between retry attempts.
+
+    Raises:
+        SystemExit: If all retry attempts fail due to a request error.
+    """
+    url = f"{openwebui_url}/api/v1/knowledge/{knowledge_id}/delete"
+    headers = {"Authorization": f"Bearer {api_key}"}
+
+    for attempt in range(max_retries):
+        try:
+            response = requests.delete(url, headers=headers)
+            response.raise_for_status()
+            logger.info(f"Deleted knowledge '{knowledge_name}'")
+            logger.debug(f"ID: '{knowledge_id}'")
+            return knowledge_id
+
+        except requests.exceptions.RequestException as e:
+            if attempt < max_retries - 1:
+                logger.warning(
+                    f"Failed to delete knowledge (attempt {attempt + 1}/{max_retries}): {e}"
+                )
+                time.sleep(retry_delay)
+            else:
+                logger.critical(
+                    f"Failed to delete knowledge (attempt {attempt + 1}/{max_retries}): {e}"
+                )
+                raise SystemExit(1)
+
+
 def get_knowledge_files(
     openwebui_url: str,
     api_key: str,
