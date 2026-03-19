@@ -4,7 +4,7 @@ Zotero2Knowledge is a one-way synchronization tool that automatically updates [O
 
 ## Using the tool through docker
 
-You will need [docker](https://www.docker.com/) to be able to use the `Dockerfile` included in this repository.
+You will need [Docker](https://www.docker.com/) to be able to use the `Dockerfile` included in this repository.
 
 Clone the repository at the desired location.
 ```bash
