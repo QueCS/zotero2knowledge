@@ -1,8 +1,8 @@
 # Zotero2Knowledge
 
-Zotero2Knowledge injects local [Zotero](https://www.zotero.org/) collection attachments into [Open Web UI](https://docs.openwebui.com/)'s Knowledge system for a smoother integration between these tools.
+Zotero2Knowledge injects local [Zotero](https://www.zotero.org/) Collection attachments into [Open Web UI](https://docs.openwebui.com/)'s Knowledge system for a smoother integration between these tools.
 
-The current implementation creates an Open WebUI Knowledge per Zotero Collection if needed and uploads its content to it if absent.
+The current implementation creates an Open WebUI Knowledge per Zotero Collection if needed and uploads its content to it if absent and deletes any Open WebUI Knowledge for which no Zotero Collection exists anymore.
 
 ## Using the tool through docker
 
@@ -32,4 +32,3 @@ $(docker build -q .)
 ## To-Do List
 
 - Delete Knowledge-attached files if they are deleted from their corresponding Collection.
-- Delete a Knowledge if the corresponding Collection is deleted.
