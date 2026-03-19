@@ -138,9 +138,13 @@ def delete_knowledge(
     Args:
         openwebui_url (str): Open WebUI base URL.
         api_key (str): Open WebUI API key.
-        knowledge_id (str): ID of the knowledge base.
+        knowledge_id (str): ID of the knowledge to delete.
+        knowledge_name (str, optional): Name of the knowledge to delete (for logging).
         max_retries (int, optional): Maximum number of retry attempts in case of failure.
         retry_delay (int, optional): Delay in seconds between retry attempts.
+
+    Returns:
+        knowledge_id (str): ID of the deleted knowledge.
 
     Raises:
         SystemExit: If all retry attempts fail due to a request error.
