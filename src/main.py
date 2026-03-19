@@ -22,9 +22,8 @@ from openwebui_handler import (
 
 
 def main():
+    startup = True
     while True:
-        iterations = 0
-
         # Parse config
         logger = setup_logger()
         main_config = load_main_config("config.toml")
@@ -38,14 +37,20 @@ def main():
         db_path = zotero_config["db_path"]
         storage_directory = zotero_config["storage_directory"]
 
-        # Monitor Zotero's storage directory
-        if not monitor_directory(storage_directory, update_delay):
-            continue
+        # Monitor Zotero's storage directory (skipped if the script just launched)
+        if not startup:
+            if not monitor_directory(storage_directory, update_delay):
+                continue
+        else:
+            logger.info("Zotero2Knowledge initialized")
+            startup = False
 
         # Check current Zotero database state
         zotero_items = get_zotero_data(db_path=db_path, allowed_types=allowed_types)
         zotero_items_count = len(zotero_items)
 
+        # Add Zotero items if absent in knowledge base
+        iterations = 0
         for item in zotero_items:
             # Refresh Open WebUI knowledge list
             knowledge_list = get_user_knowledge(
