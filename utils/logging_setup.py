@@ -1,8 +1,9 @@
-from utils.config_loader import load_logging_config
 import logging
-import sys
 import os
+import sys
 from logging.handlers import RotatingFileHandler
+
+from utils.config_loader import load_logging_config
 
 
 def setup_logger():

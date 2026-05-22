@@ -1,7 +1,8 @@
-import tomli
 import logging
 import os
 from urllib.parse import urlparse
+
+import tomli
 
 
 def load_logging_config(config_path: str = "config.toml") -> dict:

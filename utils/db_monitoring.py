@@ -1,6 +1,8 @@
 import time
-from watchdog.observers.polling import PollingObserver
+
 from watchdog.events import FileSystemEventHandler
+from watchdog.observers.polling import PollingObserver
+
 from utils.logging_setup import setup_logger
 
 logger = setup_logger()

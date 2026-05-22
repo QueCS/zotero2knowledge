@@ -3,24 +3,22 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent.parent))
 
+from openwebui_handler import (
+    add_file_to_knowledge,
+    create_knowledge,
+    delete_file,
+    delete_knowledge,
+    get_knowledge_files,
+    get_user_knowledge,
+)
 from utils import (
-    setup_logger,
     load_main_config,
     load_openwebui_config,
     load_zotero_config,
     monitor_db,
+    setup_logger,
 )
-
 from zotero_handler import get_zotero_data
-
-from openwebui_handler import (
-    get_user_knowledge,
-    create_knowledge,
-    delete_knowledge,
-    get_knowledge_files,
-    add_file_to_knowledge,
-    delete_file,
-)
 
 
 def main():

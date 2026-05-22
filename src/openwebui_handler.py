@@ -1,6 +1,8 @@
-from utils import setup_logger
-import requests
 import time
+
+import requests
+
+from utils import setup_logger
 
 logger = setup_logger()
 
