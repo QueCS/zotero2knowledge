@@ -176,7 +176,7 @@ def load_main_config(config_path: str = "config.toml") -> dict:
         update_delay = config.get("MAIN", {}).get("update_delay")
         if not isinstance(update_delay, int):
             raise TypeError(
-                f"Config update_delay must be a string, got {type(update_delay).__name__} instead"
+                f"Config update_delay must be an integer, got {type(update_delay).__name__} instead"
             )
     except Exception as e:
         raise Exception(f"Failed to parse update_delay {e}")
