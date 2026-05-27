@@ -185,10 +185,10 @@ def load_main_config(config_path: str = "config.toml") -> dict:
         allowed_types = config.get("MAIN", {}).get("allowed_types")
         if not isinstance(allowed_types, list):
             raise TypeError(
-                f"Config update_delay must be a list, got {type(update_delay).__name__} instead"
+                f"Config allowed_types must be a list, got {type(allowed_types).__name__} instead"
             )
     except Exception as e:
-        raise Exception(f"Failed to parse update_delay {e}")
+        raise Exception(f"Failed to parse allowed_types {e}")
 
     return {
         "update_delay": update_delay,
