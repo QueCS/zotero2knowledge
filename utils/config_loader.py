@@ -140,10 +140,20 @@ def load_openwebui_config(config_path: str = "config.toml") -> dict:
     except Exception as e:
         raise Exception(f"Failed to parse user_api_key {e}")
 
+    try:
+        main_knowledge_name = config.get("OPENWEBUI", {}).get("main_knowledge_name")
+        if not isinstance(main_knowledge_name, str):
+            raise TypeError(
+                f"Config main_knowledge_name must be a string, got {type(main_knowledge_name).__name__} instead"
+            )
+    except Exception as e:
+        raise Exception(f"Failed to parse main_knowledge_name {e}")
+
     return {
         "url": url,
         "user_name": user_name,
         "user_api_key": user_api_key,
+        "main_knowledge_name": main_knowledge_name,
     }
 
 

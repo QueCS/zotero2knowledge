@@ -15,6 +15,7 @@ def get_zotero_data(
     allowed_types: list[str] = ["pdf"],
     max_retries: int = 6,
     retry_delay: int = 5,
+    collection_knowledge_name: str = "Zotero2Knowledge",
 ) -> list[dict]:
     """
     Retrieve data from a Zotero SQLite database.
@@ -36,10 +37,11 @@ def get_zotero_data(
         - collection_id (int): The ID of the collection.
         - collection_name (str): The name of the collection.
         - collection_parent (str|None): The name of the parent collection, if any.
-        - collection_knowledge_name (str): The name of the Open WebUI knowledge to use for this collection.
+        - collection_path (str): The full path of the collection (e.g., "Parent/Child").
+        - collection_knowledge_name (str): The name of the main knowledge (Defaults to 'Zotero2Knowledge').
 
     Raises:
-        SystemExit: If the database file does not exist, or if all retry attempts fail due to a database error or unexpected exception.
+        SystemExit: If the database file does not exist, or if all retry attempts fail.
     """
     logger.info("Reading zotero database...")
     if not os.path.exists(db_path):
@@ -65,7 +67,8 @@ def get_zotero_data(
                 i.dateModified AS last_modified,
                 ci.collectionID AS collection_id,
                 c.collectionName AS collection_name,
-                p.collectionName AS collection_parent
+                p.collectionName AS collection_parent_name,
+                p2.collectionName AS collection_grandparent_name
             FROM
                 itemAttachments ia
             JOIN
@@ -76,6 +79,8 @@ def get_zotero_data(
                 collections c ON ci.collectionID = c.collectionID
             LEFT JOIN
                 collections p ON c.parentCollectionID = p.collectionID
+            LEFT JOIN
+                collections p2 ON p.parentCollectionID = p2.collectionID
             WHERE
                 c.collectionName IS NOT NULL AND ia.path IS NOT NULL AND ia.path != ''
             """
@@ -86,26 +91,43 @@ def get_zotero_data(
             if not rows:
                 return []
 
-            result = [
-                {
-                    "item_id": row[0],
-                    "item_name": row[1],
-                    "item_type": row[2],
-                    "item_path": row[3],
-                    "last_modified": int(
-                        datetime.strptime(row[4], "%Y-%m-%d %H:%M:%S").timestamp()
-                    ),
-                    "collection_id": row[5],
-                    "collection_name": row[6],
-                    "collection_parent": row[7],
-                    "collection_knowledge_name": (
-                        f"Z2K_{row[5]} - {row[6]} ({row[7]})"
-                        if row[7] is not None
-                        else f"Z2K_{row[5]} - {row[6]}"
-                    ),
-                }
-                for row in rows
-            ]
+            result = []
+            for row in rows:
+                item_id = row[0]
+                item_name = row[1]
+                item_type = row[2]
+                item_path = row[3]
+                last_modified = int(
+                    datetime.strptime(row[4], "%Y-%m-%d %H:%M:%S").timestamp()
+                )
+                collection_id = row[5]
+                collection_name = row[6]
+                collection_parent_name = row[7]
+                collection_grandparent_name = row[8]
+
+                path_parts = []
+                if collection_grandparent_name:
+                    path_parts.append(collection_grandparent_name)
+                if collection_parent_name:
+                    path_parts.append(collection_parent_name)
+                path_parts.append(collection_name)
+
+                collection_path = "/".join(path_parts)
+
+                result.append(
+                    {
+                        "item_id": item_id,
+                        "item_name": item_name,
+                        "item_type": item_type,
+                        "item_path": item_path,
+                        "last_modified": last_modified,
+                        "collection_id": collection_id,
+                        "collection_name": collection_name,
+                        "collection_parent": collection_parent_name,
+                        "collection_path": collection_path,
+                        "collection_knowledge_name": collection_knowledge_name,
+                    }
+                )
 
             logger.info(f"Successfully loaded {len(result)} items from the database")
             return [entry for entry in result if entry["item_type"] in allowed_types]
